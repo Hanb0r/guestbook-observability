@@ -1,0 +1,28 @@
+groups:
+  - name: guestbook
+    rules:
+      - alert: HighRequestRate
+        expr: sum(rate(http_requests_total[30s])) > 20
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Более 20 запросов в секунду"
+
+      - alert: HighErrorRatio
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[1m]))
+          / sum(rate(http_requests_total[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Доля ответов 5xx выше 5%"
+
+      - alert: ServiceDown
+        expr: up{job="guestbook"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Сервис guestbook не отвечает на скрейп"
